@@ -21,7 +21,7 @@ const PUBLIC_ROUTES = [
   "/api/auth/login",
 ];
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   const isPublic = PUBLIC_ROUTES.some((r) => pathname.startsWith(r));
