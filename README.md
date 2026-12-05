@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AITeacher — Sistema de Revisión Formativa de Proyectos
 
-## Getting Started
+Plataforma donde estudiantes de Ingeniería de Sistemas y Diseño Gráfico presentan proyectos académicos. Un agente de IA revisa cada entrega contra la rúbrica del docente y devuelve retroalimentación socrática sin entregar soluciones.
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router, TypeScript)
+- **PostgreSQL** (Neon en producción, Docker local)
+- **Drizzle ORM**
+- **Vitest** (110 tests)
+
+## Modelos de proyecto
+
+| Modelo | Carrera | Entrega |
+|---|---|---|
+| `web` | Sistemas / DG (materias UI) | Repositorio GitHub + preview desplegado |
+| `grafico` | Diseño Gráfico | PDF, Figma, foto de impreso + cuestionario teórico |
+
+## Proveedores de IA
+
+Cada usuario aporta su propia API Key — el sistema no tiene ninguna clave de plataforma:
+
+- Anthropic (Claude), Google (Gemini), xAI (Grok), NVIDIA NIM
+- Modelos locales: Ollama, LM Studio
+- Respaldo institucional: NVIDIA NIM configurado por el admin
+
+## Desarrollo local
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker compose up -d        # PostgreSQL en :5432
+npm install
+npm run db:generate         # genera migración desde el schema
+npm run db:migrate:local    # aplica migración
+npm run db:seed:local       # crea el super_admin (ver .env)
+npm run dev                 # http://localhost:3000
+npm test                    # 110 tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Variables en `.env.local` (ver `.env.example`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Estructura
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+├── app/api/          # Rutas REST (auth, aprobaciones, grupos, entregas, revisiones, rúbricas, paneles)
+├── db/schema/        # 16 tablas Drizzle
+├── lib/
+│   ├── revisores/    # Adaptadores LLM (Anthropic, Gemini, OpenAI-compat)
+│   └── crypto.ts     # AES-256-GCM
+├── services/         # Lógica de negocio
+└── tests/unit/       # Vitest
+```
 
-## Learn More
+## Fases implementadas
 
-To learn more about Next.js, take a look at the following resources:
+- ✅ F0: Base, CI, Docker, env
+- ✅ F1: Identidad, roles, cadena de aprobación
+- ✅ F2: Multi-institución, aislamiento
+- ✅ F2b: Configuración IA por usuario e institución
+- ✅ F3: Grupos, entregas web, bloqueos, rate limit
+- ✅ F4: Pipeline de revisión (multi-proveedor, GitHub API)
+- ✅ F5: Rúbricas versionadas, validación de pesos, cuestionario
+- ✅ F6: Panel docente, heatmap, auditoría del revisor
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Pendiente: entregas modelo `grafico`, endurecimiento de seguridad, despliegue.
