@@ -61,10 +61,20 @@ export default function ConfiguracionIaPage() {
         setEstado({ proveedor, modelo, verificado: true });
         setApiKey("");
       } else {
-        setMensaje({ tipo: "error", texto: "No se pudo verificar la clave. Revisa proveedor, modelo y clave." });
+        // Show the actual error from the server, not a generic message
+        const detalle = data?.error?.mensaje ?? "No se pudo verificar la configuración.";
+        const codigo = data?.error?.codigo ?? "";
+        setMensaje({
+          tipo: "error",
+          texto: codigo === "VERIFICACION_FALLIDA"
+            ? `Verificación fallida: revisa que el proveedor, modelo y clave sean correctos.`
+            : codigo === "UNAUTHENTICATED"
+              ? "Sesión expirada — recarga la página e inicia sesión de nuevo."
+              : detalle,
+        });
       }
-    } catch {
-      setMensaje({ tipo: "error", texto: "Error de conexión." });
+    } catch (err) {
+      setMensaje({ tipo: "error", texto: `Error de red: ${err instanceof Error ? err.message : "revisa tu conexión."}` });
     } finally {
       setLoading(false);
     }

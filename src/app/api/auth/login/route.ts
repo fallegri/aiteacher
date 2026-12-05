@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
 
   response.cookies.set(SESSION_COOKIE, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: true,                    // siempre true — Vercel siempre es HTTPS
     sameSite: "lax",
     maxAge: 8 * 60 * 60,
     path: "/",

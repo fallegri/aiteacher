@@ -81,6 +81,12 @@ export async function upsertConfigIaUsuario(
 
   const api_key_cifrada = encrypt(data.api_key);
 
+  // Use DELETE + INSERT instead of onConflictDoUpdate to avoid dependency
+  // on the unique index existing (resilient to partial migrations).
+  await db
+    .delete(configuracion_ia_usuario)
+    .where(eq(configuracion_ia_usuario.usuario_id, usuarioId));
+
   await db
     .insert(configuracion_ia_usuario)
     .values({
@@ -91,18 +97,6 @@ export async function upsertConfigIaUsuario(
       endpoint_personalizado: data.endpoint_personalizado ?? null,
       capacidades_verificadas: capacidades as unknown as object,
       verificado_en: new Date(),
-    })
-    .onConflictDoUpdate({
-      target: configuracion_ia_usuario.usuario_id,
-      set: {
-        proveedor: data.proveedor,
-        modelo: data.modelo,
-        api_key_cifrada,
-        endpoint_personalizado: data.endpoint_personalizado ?? null,
-        capacidades_verificadas: capacidades as unknown as object,
-        verificado_en: new Date(),
-        actualizada_en: new Date(),
-      },
     });
 
   return { ok: true, capacidades };
@@ -196,6 +190,10 @@ export async function upsertConfigIaInstitucional(
   const api_key_cifrada = encrypt(data.api_key);
 
   await db
+    .delete(configuracion_ia_institucional)
+    .where(eq(configuracion_ia_institucional.institucion_id, institucionId));
+
+  await db
     .insert(configuracion_ia_institucional)
     .values({
       institucion_id: institucionId,
@@ -204,16 +202,6 @@ export async function upsertConfigIaInstitucional(
       capacidades_verificadas: capacidades as unknown as object,
       verificado_en: new Date(),
       creada_por: actorId,
-    })
-    .onConflictDoUpdate({
-      target: configuracion_ia_institucional.institucion_id,
-      set: {
-        modelo: data.modelo,
-        api_key_cifrada,
-        capacidades_verificadas: capacidades as unknown as object,
-        verificado_en: new Date(),
-        actualizada_en: new Date(),
-      },
     });
 
   return { ok: true, capacidades };

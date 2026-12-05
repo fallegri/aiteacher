@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  serverExternalPackages: ["@neondatabase/serverless"],
   turbopack: {
     rules: {
       "*.css": {
@@ -10,10 +11,6 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
-  },
-  // Neon serverless needs this for edge-compatible WebSocket
-  experimental: {
-    serverComponentsExternalPackages: ["@neondatabase/serverless"],
   },
 };
 
